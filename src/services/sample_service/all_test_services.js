@@ -125,6 +125,7 @@ const getAllReportingTest = async (req, res) => {
 
   return ApiResponse.success(res, typeResults);
 };
+
 function getDateRange(datefilter) {
   switch (datefilter) {
     case "today":
