@@ -4,14 +4,13 @@ const Sector = require("../models/treatment/sector");
 const Treatment = require("../models/treatment/treatment");
 const TreatmentFramer = require("../models/treatment/treatment_farmer");
 const UserTreatment = require("../models/treatment/user_treatment");
-const uploadToCloud = require("../configs/uploadToCloud");
 const User = require("../models/user");
 // SECTOR
 const createSector = async (req, res) => {
-  const { url } = await uploadToCloud(req.file?.filename);
+  const { publicUrl} = req.file;
   let sector = await Sector.create({
     name: req.body.name,
-    image: url || 'https://static.vecteezy.com/system/resources/thumbnails/048/829/173/small/golden-ornamental-fish-isolated-on-white-background-free-photo.jpg',
+    image: publicUrl || 'https://static.vecteezy.com/system/resources/thumbnails/048/829/173/small/golden-ornamental-fish-isolated-on-white-background-free-photo.jpg',
   });
 
   if (!sector) return ApiResponse.error(res, "Something Went Wrong", 200);

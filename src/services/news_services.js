@@ -2,16 +2,14 @@ const ApiResponse = require("../configs/api_response");
 const Topic = require("../models/topic");
 const News = require("../models/news");
 const Fuse = require("fuse.js");
-const uploadToCloud = require("../configs/uploadToCloud");
 
 const create = async (req, res) => {
   //Creating News
-  const { url } = await uploadToCloud(req.file?.filename);
-  console.log(url, req.file);
+  const { publicUrl} = req.file;
   let news = await News.create({
     title: req.body.title,
     description: req.body.description,
-    thumbnail: url,
+    thumbnail: publicUrl,
     userId: req.user.id,
   });
 
@@ -53,26 +51,29 @@ const deleteNews = async (req, res) => {
 };
 
 const updateNews = async (req, res) => {
+  // Updating News
   const id = req.params.id;
 
-  console.log("These is the updated ", req.params.id);
-  var { body } = req;
-  console.log("these is the body");
-  console.log(body);
-  if (req?.files?.length > 0) {
-    const { url } = await uploadToCloud(req.files[0]?.filename);
-    body.thumbnail = url;
+  const { publicUrl } = req.file || {};
+
+  const news = await News.update(
+    {
+      title: req.body.title,
+      description: req.body.description,
+      ...(publicUrl && { thumbnail: publicUrl }),
+    },
+    {
+      where: { id: id },
+    }
+  );
+
+  if (!news || news[0] === 0) {
+    return ApiResponse.error(res, "Something Went Wrong", 200);
   }
 
-  if (!id) return ApiResponse.error(res, "News ID Not Found", 400);
-  let newsList = await News.update(body, {
-    where: { id: id },
-  });
-
-  if (!newsList) return ApiResponse.error(res, "Something Went Wrong", 200);
-
-  return ApiResponse.success(res, newsList);
+  return ApiResponse.success(res, news);
 };
+
 const searchNews = async (req, res) => {
   console.log(" NEws Called ");
   const { search } = req.query;

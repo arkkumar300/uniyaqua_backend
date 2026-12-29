@@ -3,7 +3,6 @@ const Tank = require("../models/tank");
 const Farmer = require("../models/farmer");
 const ApiResponse = require("../configs/api_response");
 const SERECT_KEY = require("../helpers/constants");
-const uploadToCloud = require("../configs/uploadToCloud");
 const User = require("../models/user");
 const FishTest = require("../models/sample/fishTest");
 const CultureTest = require("../models/sample/cultureTest");

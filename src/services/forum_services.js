@@ -11,7 +11,6 @@ const Fuse = require("fuse.js");
 const TreatmentFramer = require("../models/treatment/treatment_farmer");
 const News = require("../models/news");
 const Book = require("../models/book");
-const uploadToCloud = require("../configs/uploadToCloud");
 const Sequelize = require("sequelize");
 
 const create = async (req, res) => {

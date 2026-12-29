@@ -2,7 +2,6 @@ const ApiResponse = require("../configs/api_response");
 const Book = require("../models/book");
 const Topic = require("../models/topic");
 const Fuse = require("fuse.js");
-const uploadToCloud = require("../configs/uploadToCloud");
 
 const createBook = async (req, res) => {
   console.log("Creating Book");
@@ -89,30 +88,37 @@ const getBook = async (req, res) => {
   return ApiResponse.success(res, bookList);
 };
 const updateBook = async (req, res) => {
-  var body = req.body;
+  // Updating Book
   const { id } = req.params;
-  if (req.files.length > 0) {
-    await Promise.all(
-      req.files?.map(async (file) => {
-        var { url } = await uploadToCloud(file?.filename);
-        if (file.fieldname == "image") {
-          body.thumbnailUrl = url;
-        }
-        if (file.fieldname == "pdf") {
-          body.url = url;
-        }
-      })
-    );
+  const { image, pdf } = req.files || {};
+
+  if (image?.length > 0) {
+    const { publicUrl } = image[0];
+    req.body.thumbnailUrl = publicUrl;
   }
-  if (!id) return ApiResponse.error(res, "Book ID Not Found", 400);
-  let booksList = await Book.update(body, {
+
+  if (pdf?.length > 0) {
+    const { publicUrl } = pdf[0];
+    req.body.url = publicUrl;
+  }
+
+  if (!id) {
+    return ApiResponse.error(res, "Book ID Not Found", 400);
+  }
+
+  console.log("Updating ", req.body);
+
+  const booksList = await Book.update(req.body, {
     where: { id: id },
   });
 
-  if (!booksList) return ApiResponse.error(res, "Something Went Wrong", 200);
+  if (!booksList || booksList[0] === 0) {
+    return ApiResponse.error(res, "Something Went Wrong", 200);
+  }
 
   return ApiResponse.success(res, booksList);
 };
+
 const searchBooks = async (req, res) => {
   const { search } = req.query;
   if (!search) return ApiResponse.error(res, "Book ID Not Found", 400);

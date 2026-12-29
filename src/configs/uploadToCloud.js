@@ -8,25 +8,27 @@ const { bucket } = require("./gcpStorage");
  * @param {string} locaFilePath - path relative to "public/" or an absolute path
  */
 const uploadToCloud = async (localFilePath) => {
-  console.log("localFilePath:", localFilePath);
+  if (!localFilePath) throw new Error("No file path provided");
+
+  const absolutePath = path.resolve(localFilePath); // normalize relative → absolute
+  console.log("Resolved path:", absolutePath);
 
   try {
-    if (!localFilePath || !(await fileExists(localFilePath))) {
-      throw new Error(`Local file does not exist: ${localFilePath}`);
-    }
+    await fs.access(absolutePath); // throws ENOENT if missing
+  } catch {
+    throw new Error(`Local file does not exist: ${absolutePath}`);
+  }
 
-    const fileName = path.basename(localFilePath);
-    const destination = `public/${Date.now()}-${fileName}`;
+  const fileName = path.basename(absolutePath);
+  const destination = `public/${Date.now()}-${fileName}`;
 
-    await bucket.upload(localFilePath, {
+  try {
+    await bucket.upload(absolutePath, {
       destination,
-      metadata: {
-        cacheControl: "public, max-age=31536000",
-      },
+      metadata: { cacheControl: "public, max-age=31536000" },
     });
 
-    // Delete the temporary file after successful upload
-    await fs.unlink(localFilePath);
+    await fs.unlink(absolutePath); // only after successful upload
 
     return {
       message: "Success",
@@ -34,11 +36,9 @@ const uploadToCloud = async (localFilePath) => {
     };
   } catch (error) {
     console.error("GCS upload failed:", error);
-
     throw error;
   }
 };
-
 const fileExists = async (filePath) => {
   try {
     await fs.access(filePath);

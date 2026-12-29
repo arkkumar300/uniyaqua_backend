@@ -4,7 +4,6 @@ const FarmerAndTest = require("../models/farmerandtest");
 const User = require("../models/user");
 const ApiResponse = require("../configs/api_response");
 const SERECT_KEY = require("../helpers/constants");
-const uploadToCloud = require("../configs/uploadToCloud");
 const { Op } = require("sequelize");
 
 const createFarmer = async (req, res) => {

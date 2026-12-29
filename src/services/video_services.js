@@ -1,17 +1,15 @@
 const ApiResponse = require("../configs/api_response");
 const Video = require("../models/video");
-const uploadToCloud = require("../configs/uploadToCloud");
 const Topic = require("../models/topic");
 const Sequelize = require('sequelize');
 const create = async (req, res) => {
   //Creating Video
-  const { file } = req;
-  const { url } = await uploadToCloud(file?.filename);
-  console.log(url, req.body);
+  const thumbnailUrl = req.file?.publicUrl || null;
+
   let news = await Video.create({
     title: req.body.title,
     description:req.body.description,
-    thumbnailUrl: url,
+    thumbnailUrl,
     url: req.body.url,
     userId: req.user.id,
     // topicId: req.body.topicId
@@ -60,24 +58,30 @@ const deleteVideo = async (req, res) => {
 };
 
 const updateVideo = async (req, res) => {
+  // Updating Video
   const { videoId } = req.query;
-  if (!videoId) return ApiResponse.error(res, "Video ID Not Found", 400);
-  let videosList = await Video.update(
-    {
-      title: req.body.title,
-      // thumbnailUrl: req.body.thumbnailUrl,
-      // url: req.body.url,
-    },
-    {
-      where: { id: videoId },
-    }
-  );
 
-  if (!videosList) return ApiResponse.error(res, "Something Went Wrong", 200);
+  if (!videoId) {
+    return ApiResponse.error(res, "Video ID Not Found", 400);
+  }
+
+  if (req.file) {
+    const { publicUrl } = req.file;
+    req.body.thumbnailUrl = publicUrl;
+  }
+
+  console.log("Updating Video", req.body);
+
+  const videosList = await Video.update(req.body, {
+    where: { id: videoId },
+  });
+
+  if (!videosList || videosList[0] === 0) {
+    return ApiResponse.error(res, "Something Went Wrong", 200);
+  }
 
   return ApiResponse.success(res, videosList);
 };
-
 
 const inactiveVideo = async (req, res) => {
   const { id } = req.params;
