@@ -17,6 +17,7 @@ const createSector = async (req, res) => {
 
   return ApiResponse.success(res, sector);
 };
+
 const getAllSectors = async (req, res) => {
 
   let sectors = await Sector.findAll({
@@ -63,6 +64,7 @@ const createProblem = async (req, res) => {
 
   return ApiResponse.success(res, problem);
 };
+
 const getAllProblems = async (req, res) => {
   const { sectorId } = req.query;
   let problems = await Problem.findAll({
@@ -191,7 +193,7 @@ const updateTreatment = async (req, res) => {
 
 const getAllTreatments = async (req, res) => {
   let treatments = await Treatment.findAll({
-    where: { status: "1" },
+    // where: { status: "1" },
     order: [["createdAt", "DESC"]],
     include: [{ model: Problem, include: Sector }],
   });
@@ -242,6 +244,7 @@ const getTreatments = async (req, res) => {
 
   return ApiResponse.success(res, treatments);
 };
+
 const importTreatment = async (req, res) => {
   const { treatmentId } = req.query;
   let userTreatment = await UserTreatment.findOne({
@@ -296,6 +299,21 @@ const approveFarmer = async (req, res) => {
     { where: { id: treatmentId }, returning: true }
   );
   await treatmentFramer.update({ status: 2 });
+
+  if (sectors === 0) return ApiResponse.error(res, "Something Went Wrong", 200);
+
+  return ApiResponse.success(res, b);
+};
+
+const approveTreatment = async (req, res) => {
+  const { id } = req.params;
+  let userTreatment = await UserTreatment.findByPk(id);
+  const { treatmentId } = userTreatment;
+  let [sectors, b] = await Treatment.update(
+    { status: 2 },
+    { where: { id: treatmentId }, returning: true }
+  );
+  await userTreatment.update({ status: 2 });
 
   if (sectors === 0) return ApiResponse.error(res, "Something Went Wrong", 200);
 
@@ -370,6 +388,7 @@ const getAllFarmers = async (req, res) => {
 
   return ApiResponse.success(res, treatmentFramer);
 };
+
 const findMyTreatments = async (req, res) => {
   // console.log(req.body, "Welcome");
   let userTreatments = await UserTreatment.findAll({
@@ -407,6 +426,7 @@ const getTreatmentBySector = async (req, res) => {
 
   return ApiResponse.success(res, treatmentFarmers);
 };
+
 const getMyTreatmentBySector = async (req, res) => {
   const { id } = req.params;
   console.log(" Get Treatment from Sector ID ", id);
@@ -454,6 +474,7 @@ module.exports = {
   deleteTreatment,
   getAllFarmers,
   approveFarmer,
+  approveTreatment,
   deleteFarmer,
   deleteSector,
   deleteProblem,

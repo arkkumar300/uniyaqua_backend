@@ -482,6 +482,7 @@ const approveUser = async (req, res) => {
   let user = await User.update(data, {
     where: { id: id },
   });
+  
   if (!user) return ApiResponse.error(res, "Something Went Wrong", 400);
 
   return ApiResponse.success(res, user);

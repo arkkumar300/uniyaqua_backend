@@ -1,16 +1,10 @@
 const express = require("express");
 const UserServices = require("../services/user_services");
 const router = express.Router();
-
 const validate = require("../middlewares/validate");
 const errorHandler = require("../configs/error_handler_config");
 const verifyToken = require("../middlewares/verify_token");
-const {
-  uploadMultipleImage,
-  uploadMultipleLabImage,
-  getUploadSignedUrl,
-  getReadSignedUrl,
-} = require("../middlewares/fileUpload");
+const {uploadMultipleImage,uploadMultipleLabImage,getUploadSignedUrl,getReadSignedUrl} = require("../middlewares/fileUpload");
 
 router.post(
   "/signup",
@@ -36,7 +30,7 @@ router.post(
   verifyToken,
   errorHandler(UserServices.changeUserStatus)
 );
-router.put("/approve/:id", verifyToken, errorHandler(UserServices.approveUser));
+router.put("/approve/:id", errorHandler(UserServices.approveUser));
 router.put("/update/:id",uploadMultipleLabImage, errorHandler(UserServices.updateUser));
 router.put("/logout/:id", errorHandler(UserServices.logout));
 // router.post(

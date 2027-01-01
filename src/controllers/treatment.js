@@ -76,6 +76,7 @@ router.get(
 );
 
 router.put("/farmer/:id", errorHandler(TreatmentService.approveFarmer));
+router.put("/approved/:id", errorHandler(TreatmentService.approveTreatment));
 router.delete("/farmer/:id", errorHandler(TreatmentService.deleteFarmer));
 
 module.exports = router;
